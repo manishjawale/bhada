@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bhada tenant app</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shipped, friendly Indian SaaS app for small landlords — calm, money-precise.
+   IDEA: the owner's rent register (bhada vahi) turned into a phone app.
+   PICTURE: the working phone itself, onboarding opens on a lit building illustration.
+   COLOUR and TYPE: coral brick field edge to edge, white phone, charcoal ink; Plus Jakarta Sans.
+   LAYOUT: one centred phone on wide screens, full-screen app below 500px. */
+:root{color-scheme:light dark;--bg:light-dark(#e8473b,#2a0f0d);--card:light-dark(#fff,#17181c);--ink:light-dark(#1b1c20,#f2f1ee);--mute:light-dark(#62646c,#a3a5ad);--line:light-dark(#e7e5e1,#2e3036);--soft:light-dark(#f6f4f1,#212228);--brand:#e8473b;--brand2:light-dark(#c9342a,#ff7a6f);--ok:light-dark(#1d7a4a,#4cc488);--okb:light-dark(#e3f4ea,#173826);--dueb:light-dark(#fde8e6,#3d1a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+.stage{min-height:100dvh;display:grid;place-items:center;padding:20px 12px;gap:12px}
+.cap{color:#fff;text-align:center;font-size:14px;opacity:.9}.cap b{font-size:18px;display:block}
+.phone{width:min(400px,100%);height:min(820px,calc(100dvh - 90px));min-height:640px;background:var(--card);border-radius:34px;box-shadow:0 30px 60px rgba(0,0,0,.28),0 0 0 8px rgba(0,0,0,.18);display:flex;flex-direction:column;overflow:hidden;position:relative}
+@media(max-width:500px){.stage{padding:0;display:block}.cap{display:none}.phone{width:100%;height:100dvh;min-height:0;border-radius:0;box-shadow:none}}
+.body{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.pad{padding:18px}
+h1{font-size:30px;line-height:1.08;margin:6px 0 8px;text-wrap:balance;font-weight:800}
+h2{font-size:24px;line-height:1.1;margin:6px 0 6px;font-weight:800}
+h3{font-size:16px;margin:22px 18px 8px}
+.mute{color:var(--mute);margin:0 0 14px;font-size:15px}
+.f{display:block;margin:0 0 12px}.f>span{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
+input,select{font:16px "Plus Jakarta Sans",system-ui,sans-serif;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);width:100%;min-height:46px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--brand2);outline-offset:1px}
+.in{display:flex;align-items:center;gap:8px}.in em{font-style:normal;color:var(--mute);font-size:14px;white-space:nowrap}
+.ph{display:flex;gap:8px}.ph span{display:grid;place-items:center;padding:0 12px;border-radius:12px;background:var(--soft);border:1.5px solid var(--line);font-weight:600}
+button{font-family:inherit;cursor:pointer;color:inherit}
+.btn{width:100%;min-height:50px;border:0;border-radius:14px;background:var(--brand);color:#fff;font-weight:700;font-size:16px;margin-top:6px}
+.btn.gh{background:var(--soft);color:var(--ink)}.btn.sm{width:auto;min-height:44px;padding:0 16px;font-size:14px}
+.lnk{background:none;border:0;color:var(--brand2);font-weight:600;min-height:44px;width:100%;font-size:15px}
+.err{color:var(--brand2);font-size:14px;min-height:20px}
+.art{background:var(--brand);margin:-18px -18px 16px;padding:14px 0 0}.art svg{display:block;width:100%;height:auto}
+.obh{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.ib{width:44px;height:44px;border-radius:12px;border:0;background:var(--soft);display:grid;place-items:center}
+.dots{display:flex;gap:6px;flex:1}.dots i{height:5px;flex:1;border-radius:4px;background:var(--line)}.dots i.on{background:var(--brand)}
+.types{display:grid;gap:10px;margin-bottom:12px}
+.tc{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;text-align:left;padding:12px;border-radius:16px;border:1.5px solid var(--line);background:var(--card)}
+.tc .i{width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center;color:var(--brand2)}
+.tc b{display:block}.tc small{color:var(--mute);font-size:13px}
+.tc.sel{border-color:var(--brand);background:var(--dueb)}
+.ur{display:grid;grid-template-columns:1fr auto;gap:8px 10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.ur b{font-size:16px}.ur small{display:block;color:var(--mute);font-size:13px}
+.stp{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.stp button{width:42px;height:42px;border:0;background:var(--soft);font-size:20px}.stp output{width:38px;text-align:center;font-weight:700}
+.bl{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mute)}
+.sum{position:sticky;bottom:0;background:var(--card);padding:12px 18px 16px;border-top:1px solid var(--line)}
+.sum .r{display:flex;justify-content:space-between;align-items:baseline}.sum .n{font-size:26px;font-weight:800}
+.plan{display:inline-block;padding:4px 10px;border-radius:99px;background:var(--okb);color:var(--ok);font-size:13px;font-weight:700}
+.plan.pay{background:var(--dueb);color:var(--brand2)}
+.grp{font-size:13px;font-weight:700;color:var(--mute);margin:18px 0 8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hero{background:var(--brand);color:#fff;padding:18px 18px 20px;border-radius:0 0 26px 26px}
+.hero .r{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hero .sm{font-size:14px;opacity:.9}.hero .t{font-weight:700;font-size:17px}
+.chipw{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:99px;padding:8px 12px;font-size:13px;font-weight:700;min-height:36px}
+.big{font-size:clamp(34px,10vw,44px);font-weight:800;line-height:1.05;margin-top:16px;white-space:nowrap}
+.bar{height:8px;background:rgba(255,255,255,.28);border-radius:9px;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:#fff;border-radius:9px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:14px 18px 0}
+.tile{background:var(--soft);border-radius:16px;padding:12px 14px}.tile small{color:var(--mute);font-size:13px;display:block}.tile b{font-size:21px;white-space:nowrap}
+.al{display:flex;gap:12px;align-items:center;width:calc(100% - 36px);margin:0 18px 8px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);text-align:left;min-height:56px}
+.al .d{width:10px;height:10px;border-radius:9px;background:var(--brand);flex:none}.al span{flex:1}.al small{display:block;color:var(--mute);font-size:13px}
+.qa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 18px 20px}
+.qa button{border:0;background:var(--soft);border-radius:16px;padding:14px 6px;display:grid;justify-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink)}
+.qa svg{color:var(--brand2)}
+.srch{padding:0 18px}.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 18px}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:0 14px;min-height:40px;font-size:14px;font-weight:600}
+.chip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.trow{display:flex;gap:12px;align-items:center;width:100%;padding:12px 18px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.av{width:42px;height:42px;border-radius:14px;background:var(--dueb);color:var(--brand2);display:grid;place-items:center;font-weight:800;flex:none}
+.tm{flex:1}.tm b{display:block}.tm small{color:var(--mute);font-size:13px}
+.ta{text-align:right}.ta b{display:block;white-space:nowrap}
+.pill{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px}.pill.ok{background:var(--okb);color:var(--ok)}.pill.due{background:var(--dueb);color:var(--brand2)}
+.empty{padding:40px 18px;text-align:center;color:var(--mute)}
+.card{border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.card .r,.ln{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.ln{padding:8px 0;border-bottom:1px dashed var(--line);font-size:15px}.ln:last-child{border:0}.ln small{display:block;color:var(--mute);font-size:13px}.ln b{white-space:nowrap}
+.tot{font-size:32px;font-weight:800;white-space:nowrap}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.acts .btn{margin:0}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 92px 74px;gap:8px;align-items:center;padding:6px 0;font-size:14px}
+.srow input{min-height:40px;padding:6px 8px;text-align:right}.srow b{text-align:right;white-space:nowrap}
+.tier{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px;border-radius:16px;border:1.5px solid var(--line);margin-bottom:10px}
+.tier.cur{border-color:var(--brand);background:var(--dueb)}.tier small{display:block;color:var(--mute);font-size:13px}.tier b.p{font-size:20px;white-space:nowrap}
+ul.inc{padding-left:20px;margin:6px 0 16px;font-size:15px}
+.un{font-weight:700;border:0;background:transparent;padding:4px 0;min-height:40px;font-size:17px;flex:1;width:auto}
+.un:focus{background:var(--soft);padding:4px 8px}
+.rr{display:grid;grid-template-columns:minmax(0,1fr) auto 36px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
+.rr small{display:block;color:var(--mute);font-size:12px}
+.x{width:36px;height:36px;border:0;background:none;color:var(--mute);font-size:22px;border-radius:10px}
+.ua{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.uc .r{align-items:center}
+.nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
+.nav button{background:none;border:0;padding:8px 0;color:var(--mute);font-size:11px;font-weight:600;display:grid;justify-items:center;gap:2px;min-height:58px}
+.nav .on{color:var(--brand2)}
+.fab{position:absolute;right:18px;bottom:76px;width:56px;height:56px;border-radius:18px;border:0;background:var(--brand);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(232,71,59,.4)}
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;z-index:5}
+.sheet>div{background:var(--card);border-radius:24px 24px 0 0;padding:18px;width:100%;max-height:82%;overflow:auto;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.sheet>div{animation:none}}
+.msg{white-space:pre-wrap;background:var(--soft);padding:12px;border-radius:12px;font-size:14px;line-height:1.5;margin:0 0 10px}
+.toast{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:12px;font-size:14px;z-index:6;white-space:nowrap}
+.note{font-size:13px;color:var(--mute)}
+</style></head><body>
+<div class="stage">
+<div class="cap"><b>Bhada — tenant management app</b>Working prototype · tap through it like the real app</div>
+<div class="phone" id="app"></div>
+<div class="cap">Sample names and numbers are made up. Data stays in this browser.</div>
+</div>
+<script>
+{
+const K='bhada-v2',ph=document.getElementById('app'),MONTH='November 2026';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Math.round(+n||0).toLocaleString('en-IN');
+const TYPES=[{k:'pg',t:'PG / Hostel',d:'Beds, meals, shared electricity',i:'bed'},{k:'flat',t:'Flats / Rooms on rent',d:'1 RK to 3 BHK, families or groups',i:'flat'},{k:'shop',t:'Shops / Commercial',d:'Shops, offices, godowns',i:'shop'},{k:'mixed',t:'Mixed building',d:'PG beds + flats + shops together',i:'mix'}];
+const U={pg:[{k:'single',l:'Single room',tag:'R',pg:1},{k:'b1',l:'1 BHK',tag:'1BHK',pg:1},{k:'b2',l:'2 BHK',tag:'2BHK',pg:1},{k:'b3',l:'3 BHK',tag:'3BHK',pg:1}],
+flat:[{k:'rk',l:'1 RK flat',tag:'RK',fixed:1},{k:'f1',l:'1 BHK flat',tag:'F1',fixed:1},{k:'f2',l:'2 BHK flat',tag:'F2',fixed:1},{k:'f3',l:'3 BHK flat',tag:'F3',fixed:1}],
+shop:[{k:'shop',l:'Shop',tag:'S',fixed:1},{k:'office',l:'Office',tag:'O',fixed:1},{k:'godown',l:'Godown',tag:'G',fixed:1}]};
+U.mixed=[...U.pg,...U.flat,...U.shop];
+const ROOMS={single:[['Room',1]],b1:[['Bedroom',3],['Hall',3],['Kitchen',2]],b2:[['Bedroom 1',3],['Bedroom 2',3],['Hall',3],['Kitchen',2]],b3:[['Bedroom 1',3],['Bedroom 2',3],['Bedroom 3',3],['Hall',3],['Kitchen',2]]};
+const RENT={rk:7000,f1:12000,f2:18000,f3:25000,shop:15000,office:20000,godown:12000};
+const TIERS=[{n:'Free',max:50,p:0,d:'Up to 50 beds · every feature'},{n:'Growth',max:150,p:399,d:'51 to 150 beds'},{n:'Pro',max:400,p:899,d:'151 to 400 beds · many properties'},{n:'Scale',max:1e9,p:null,d:'400+ beds · ₹2.5 per bed'}];
+const NAMES=['Aarav Patil','Sneha Kulkarni','Rohit Jadhav','Priya Deshmukh','Omkar Shinde','Neha Joshi','Vikas More','Pooja Pawar','Sagar Gaikwad','Anjali Bhosale','Kunal Chavan','Rutuja Mane','Tejas Kale','Shruti Wagh','Akash Salunkhe','Mayuri Thorat','Nikhil Sawant','Aditi Pande','Pratik Ghule','Komal Bhagat'];
+const ICON={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.5 3.6 5.2"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',card:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',back:'<path d="M15 5l-7 7 7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',bed:'<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/>',flat:'<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"/>',shop:'<path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6"/>',mix:'<path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',grid:'<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>'};
+const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+const fresh=()=>({view:'phone',phone:'',otp:'',type:'',prop:'',counts:{},units:[],seq:0,live:false,price:{rent:6500,dep:2,b:900,l:1500,d:1500,p2:300,p4:800,rate:10,due:5},tenants:[],sel:null,filter:'all',q:'',nt:null,err:''});
+let S;try{S=JSON.parse(localStorage.getItem(K))||fresh()}catch(e){S=fresh()}
+let sheet=null,toastT=0,toastEl=null,lastView='',down=false,pending=false;
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const uid=p=>p+(++S.seq);
+const kinds=()=>U[S.type]||U.pg;
+const kindOf=k=>U.mixed.find(x=>x.k===k);
+const word=()=>S.type==='flat'||S.type==='shop'?'units':'beds';
+const uBeds=u=>u.rooms.reduce((a,r)=>a+(+r.beds||0),0);
+const capBeds=()=>S.units.reduce((a,u)=>a+uBeds(u),0);
+const roomCount=()=>S.units.reduce((a,u)=>a+(u.fixed?0:u.rooms.length),0);
+const planFor=b=>TIERS.find(t=>b<=t.max);
+const planCost=b=>{const t=planFor(b);return t.p??Math.round(b*2.5)};
+const planChip=b=>{const pl=planFor(b);return `<span class="plan ${pl.p?'pay':''}">${pl.n}${pl.p===0?` · ${Math.max(0,50-b)} left free`:` · ${inr(planCost(b))}/mo`}</span>`};
+const unit=id=>S.units.find(u=>u.id===id);
+const rmOf=t=>unit(t.unit)?.rooms.find(r=>r.id===t.room);
+const inUnit=id=>S.tenants.filter(t=>t.unit===id);
+const occ=(u,r)=>S.tenants.filter(t=>t.unit===u.id&&t.room===r.id).length;
+const where=t=>{const u=unit(t.unit),r=rmOf(t);return u?(u.fixed?u.name:`${u.name} · ${r?.name||''}`):'—'};
+const defRent=u=>u.pg?+S.price.rent:(RENT[u.k]||+S.price.rent);
+const newUnit=(k,i)=>{const d=kindOf(k);return{id:uid('u'),k,name:`${d.tag}-${i+1}`,l:d.l,pg:!!d.pg,fixed:!!d.fixed,prev:0,curr:0,rooms:d.fixed?[{id:uid('r'),name:'Whole unit',beds:1}]:ROOMS[k].map(([n,b])=>({id:uid('r'),name:n,beds:b}))}};
+const syncUnits=()=>{const old=S.units,out=[];kinds().forEach(d=>{const have=old.filter(x=>x.k===d.k);for(let i=0;i<(S.counts[d.k]||0);i++)out.push(have[i]||newUnit(d.k,i))});S.units=out};
+const meterUnits=u=>Math.max(0,(+u.curr||0)-(+u.prev||0));
+const elec=t=>{const u=unit(t.unit);if(!u)return 0;const D=inUnit(u.id).reduce((a,x)=>a+(+x.days||0),0);return D?meterUnits(u)*(+S.price.rate||0)*(+t.days||0)/D:0};
+const parkAmt=t=>t.park==='2W'?+S.price.p2:t.park==='4W'?+S.price.p4:0;
+const lines=t=>{const P=S.price,f=Math.min(1,(+t.days||0)/30),u=unit(t.unit),L=[['Rent',(+t.rent||0)*f,f<1?`${t.days} of 30 days`:'Full month']];
+ if(u&&u.pg){if(t.meals.b)L.push(['Breakfast',P.b*f,'']);if(t.meals.l)L.push(['Lunch',P.l*f,'']);if(t.meals.d)L.push(['Dinner',P.d*f,''])}
+ if(t.park!=='none')L.push([`Parking (${t.park})`,parkAmt(t),t.veh||'']);
+ if(u)L.push(['Electricity share',elec(t),`${meterUnits(u)} units × ₹${P.rate} for ${u.name}, split by days among ${inUnit(u.id).length}`]);return L};
+const bill=t=>lines(t).reduce((a,l)=>a+l[1],0);
+const seed=()=>{let x=11;const r=()=>(x=(x*9301+49297)%233280)/233280;const P=S.price;let i=0;S.tenants=[];
+ for(const u of S.units){u.prev=1000+Math.floor(r()*800);u.curr=u.prev+Math.round((30+r()*30)*Math.max(1,uBeds(u)));
+  for(const rm of u.rooms){const fill=Math.ceil(rm.beds*(.4+r()*.5));
+   for(let j=0;j<fill&&i<NAMES.length;j++,i++){const rent=defRent(u),pg=u.pg,park=r()>.6?(r()>.7?'4W':'2W'):'none';
+    S.tenants.push({id:'t'+i,name:NAMES[i],phone:'98'+String(20000000+Math.floor(r()*7e7)),unit:u.id,room:rm.id,rent,dep:rent*P.dep,depPaid:r()>.3?rent*P.dep:rent,meals:{b:pg&&r()>.3,l:pg&&r()>.6,d:pg&&r()>.2},park,veh:park==='none'?'':'MH12 '+(park==='4W'?'KL ':'DX ')+(1200+i*37),kyc:r()>.3,kycFile:'',paid:r()>.45,days:i===3?18:30})}}}};
+const toast=m=>{clearTimeout(toastT);toastEl?.remove();toastEl=document.createElement('div');toastEl.className='toast';toastEl.textContent=m;ph.appendChild(toastEl);toastT=setTimeout(()=>{toastEl?.remove();toastEl=null},2200)};
+const obHead=(n,t,s)=>`<div class="obh"><button class="ib" data-act="obBack" aria-label="Back">${ic('back')}</button><div class="dots">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div></div><h2>${t}</h2><p class="mute">${s}</p>`;
+const ART=`<svg viewBox="0 0 360 190" role="img" aria-label="A building with lit windows"><ellipse cx="190" cy="184" rx="150" ry="10" fill="#000" opacity=".16"/><polygon points="250,46 280,62 280,184 250,184" fill="#b72e25"/><rect x="110" y="46" width="140" height="138" fill="#fff" opacity=".96"/><rect x="104" y="38" width="152" height="12" rx="3" fill="#ffd9d5"/>${[0,1,2,3].map(r=>[0,1,2,3].map(c=>`<rect x="${124+c*30}" y="${62+r*26}" width="20" height="16" rx="3" fill="${(r*4+c)%3?'#ffcf70':'#f1ddd9'}"/>`).join('')).join('')}<rect x="166" y="160" width="28" height="24" rx="3" fill="#7a1d16"/><g transform="translate(14,92)"><rect width="96" height="54" rx="12" fill="#1b1c20"/><text x="12" y="22" fill="#fff" font-size="12" font-family="Plus Jakarta Sans,sans-serif" font-weight="700">1BHK-2 · Hall</text><rect x="12" y="31" width="44" height="14" rx="7" fill="#4cc488"/><text x="19" y="42" fill="#0b2a19" font-size="10" font-weight="700" font-family="sans-serif">Paid</text></g><g transform="translate(270,20)"><rect width="78" height="44" rx="12" fill="#1b1c20"/><text x="12" y="19" fill="#ffcf70" font-size="15" font-weight="800" font-family="Plus Jakarta Sans,sans-serif">50 beds</text><text x="12" y="34" fill="#fff" font-size="11" font-family="sans-serif">free forever</text></g></svg>`;
+function unitCard(u,live){const same=S.units.filter(x=>x.k===u.k).length;
+ return `<div class="card uc"><div class="r"><input class="un" aria-label="Name of ${esc(u.l)}" data-f="un.${u.id}" value="${esc(u.name)}"><span class="note">${esc(u.l)} · <b>${u.fixed?'1 tenant':uBeds(u)+(uBeds(u)===1?' bed':' beds')}</b></span></div>
+${u.fixed?`<p class="note" style="margin:4px 0 0">Let to one tenant, family or business.${live?` ${occ(u,u.rooms[0])?'Occupied.':'Vacant.'}`:''}</p>`:u.rooms.map(r=>{const o=occ(u,r);return `<div class="rr"><span>${esc(r.name)}<small>${live?`${o} of ${r.beds} occupied`:'beds in this room'}</small></span><span class="stp"><button data-act="bed" data-v="${u.id}|${r.id}|-1" aria-label="Fewer beds in ${esc(r.name)}">−</button><output>${r.beds}</output><button data-act="bed" data-v="${u.id}|${r.id}|1" aria-label="More beds in ${esc(r.name)}">+</button></span>${u.rooms.length>1?`<button class="x" data-act="delRoom" data-v="${u.id}|${r.id}" aria-label="Remove ${esc(r.name)}">×</button>`:'<span></span>'}</div>`}).join('')+
+`<div class="ua"><button class="chip" data-act="addRoom" data-v="${u.id}">+ Add room</button>${!live&&same>1?`<button class="chip" data-act="copyAll" data-v="${u.id}">Same layout for all ${same} ${esc(u.l)}</button>`:''}</div>`}</div>`}
+const unitList=live=>{let k='';return S.units.map(u=>{const h=u.k!==k?`<div class="grp">${esc(u.l)} × ${S.units.filter(x=>x.k===u.k).length}</div>`:'';k=u.k;return h+unitCard(u,live)}).join('')};
+const V={
+phone:()=>`<div class="pad"><div class="art">${ART}</div><h1>Every bed, bill and tenant in one app</h1><p class="mute">Set up your PG or rental in two minutes. No sales call, no paperwork. Free up to 50 beds.</p>
+<label class="f"><span>Your WhatsApp number</span><div class="ph"><span>+91</span><input id="pn" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="98XXXXXXXX" data-f="phone" value="${esc(S.phone)}"></div></label>
+<div class="err">${esc(S.err)}</div><button class="btn" data-act="sendOtp">Get code on WhatsApp</button><button class="lnk" data-act="demo">Just looking? Explore a sample PG</button></div>`,
+otp:()=>`<div class="pad">${obHead(1,'Enter the 4-digit code',`We sent it on WhatsApp to +91 ${esc(S.phone)}.`)}<label class="f"><span>Code</span><input type="text" inputmode="numeric" maxlength="4" autocomplete="one-time-code" data-f="otp" value="${esc(S.otp)}" placeholder="• • • •"></label><div class="err">${esc(S.err)}</div><button class="btn" data-act="verify">Verify</button><p class="note">Prototype: any 4 digits work.</p></div>`,
+type:()=>`<div class="pad">${obHead(2,'What do you rent out?','This decides the rest of the setup. You can add more later.')}<div class="types">${TYPES.map(t=>`<button class="tc ${S.type===t.k?'sel':''}" data-act="pick" data-v="${t.k}" aria-pressed="${S.type===t.k}"><span class="i">${ic(t.i)}</span><span><b>${t.t}</b><small>${t.d}</small></span></button>`).join('')}</div>
+<label class="f"><span>Property name</span><input data-f="prop" value="${esc(S.prop)}" placeholder="e.g. Sai Krupa PG, Kothrud"></label><div class="err">${esc(S.err)}</div><button class="btn" data-act="typeNext">Continue</button></div>`,
+units:()=>{const n=kinds().reduce((a,d)=>a+(S.counts[d.k]||0),0);return `<div class="pad">${obHead(3,'How many of each?','Only the count here. You set beds room by room on the next screen.')}
+${kinds().map(d=>`<div class="ur"><span><b>${d.l}</b><small>${d.fixed?'1 tenant / family each':ROOMS[d.k].length+' rooms each, editable'}</small></span><span class="stp"><button data-act="step" data-v="${d.k}|-1" aria-label="Fewer ${d.l}">−</button><output>${S.counts[d.k]||0}</output><button data-act="step" data-v="${d.k}|1" aria-label="More ${d.l}">+</button></span></div>`).join('')}
+<div class="err">${esc(S.err)}</div></div><div class="sum"><div class="r"><span><span class="n">${n}</span> rooms / flats / units</span></div><button class="btn" data-act="unitsNext">Next: set beds</button></div>`},
+roomsOb:()=>{const b=capBeds();return `<div class="pad">${obHead(4,'Beds in each room','Every room is separate. Bedroom 3, Hall 3, Kitchen 2? Set it exactly as it is.')}${unitList(false)}<div class="err">${esc(S.err)}</div></div>
+<div class="sum"><div class="r"><span><span class="n">${b}</span> ${word()} total</span>${planChip(b)}</div><button class="btn" data-act="roomsNext">Continue</button></div>`},
+pricing:()=>{const pf=(k,l,s='')=>`<label class="f"><span>${l}</span><div class="in"><input type="number" inputmode="numeric" min="0" data-f="price.${k}" value="${esc(S.price[k])}">${s?`<em>${s}</em>`:''}</div></label>`;const meals=S.type==='pg'||S.type==='mixed';
+return `<div class="pad">${obHead(5,'Your default charges','Used for every new tenant. You can change them per tenant.')}
+<div class="grp">Rent and deposit</div>${pf('rent',S.type==='pg'||S.type==='mixed'?'Rent per bed':'Default rent per unit','/ month')}<div class="two">${pf('dep','Deposit','× rent')}${pf('due','Rent due on','day')}</div>
+${meals?`<div class="grp">Food (optional, per tenant)</div><div class="two">${pf('b','Breakfast','/mo')}${pf('l','Lunch','/mo')}</div>${pf('d','Dinner','/ month')}`:''}
+<div class="grp">Parking</div><div class="two">${pf('p2','Two-wheeler','/mo')}${pf('p4','Four-wheeler','/mo')}</div>
+<div class="grp">Electricity</div>${pf('rate','Rate per unit','₹ / unit')}<p class="note">One meter per room / flat. Its bill is split among the tenants living there by days stayed.</p>
+<button class="btn" data-act="finish">Finish setup</button></div>`},
+done:()=>{const b=capBeds();return `<div class="pad"><div class="art">${ART}</div><h1>${esc(S.prop)} is ready</h1><p class="mute">${S.units.length} rooms/flats · ${roomCount()} rooms inside · ${b} ${word()}</p><p>${planChip(b)}</p>
+<button class="btn" data-act="start" data-v="sample">Explore with sample tenants</button><button class="btn gh" data-act="start" data-v="empty">Start empty, add my tenants</button></div>`},
+home:()=>{const T=S.tenants,exp=T.reduce((a,t)=>a+bill(t),0),col=T.filter(t=>t.paid).reduce((a,t)=>a+bill(t),0),cap=capBeds(),pl=planFor(cap);
+ const unpaid=T.filter(t=>!t.paid),kyc=T.filter(t=>!t.kyc).length,dep=T.reduce((a,t)=>a+Math.max(0,t.dep-t.depPaid),0),noRead=S.units.filter(u=>inUnit(u.id).length&&!(+u.curr>+u.prev)).length;
+ const al=[unpaid.length&&['filt','unpaid',`${unpaid.length} tenants haven't paid`,inr(exp-col)+' pending · due on '+S.price.due+'th'],kyc&&['filt','kyc',`${kyc} KYC pending`,'Collect Aadhaar / ID proof'],dep&&['filt','dep','Deposit balance '+inr(dep),'Partly paid deposits'],noRead&&['go','power',`${noRead} meters need a reading`,'Needed to split electricity']].filter(Boolean);
+ return `<div class="hero"><div class="r"><div><div class="t">${esc(S.prop||'My property')}</div><div class="sm">${MONTH}</div></div><button class="chipw" data-act="go" data-v="plan">${pl.n} · ${cap}${pl.p===0?'/50':''} ${word()}</button></div>
+<div class="big">${inr(col)}</div><div class="sm">collected of ${inr(exp)} this month</div><div class="bar"><i style="width:${exp?col/exp*100:0}%"></i></div></div>
+<div class="grid"><div class="tile"><small>Pending</small><b>${inr(exp-col)}</b></div><div class="tile"><small>Occupied</small><b>${T.length} / ${cap}</b></div><div class="tile"><small>Deposits held</small><b>${inr(T.reduce((a,t)=>a+(+t.depPaid||0),0))}</b></div><div class="tile"><small>Vacant ${word()}</small><b>${Math.max(0,cap-T.length)}</b></div></div>
+<h3>Needs attention</h3>${al.length?al.map(a=>`<button class="al" data-act="${a[0]}" data-v="${a[1]}"><i class="d"></i><span><b>${a[2]}</b><small>${a[3]}</small></span>›</button>`).join(''):`<p class="mute" style="padding:0 18px">All clear for ${MONTH}.</p>`}
+<h3>Quick actions</h3><div class="qa"><button data-act="go" data-v="add">${ic('plus')}Add tenant</button><button data-act="remind">${ic('bell')}Rent reminders</button><button data-act="go" data-v="power">${ic('bolt')}Meter readings</button></div>`},
+tenants:()=>`<div class="pad" style="padding-bottom:6px"><h2>Tenants</h2></div><div class="srch"><input type="search" placeholder="Search name or room" data-f="q" value="${esc(S.q)}" aria-label="Search tenants"></div>
+<div class="chips">${[['all','All'],['unpaid','Unpaid'],['kyc','KYC pending'],['dep','Deposit due']].map(([k,l])=>`<button class="chip ${S.filter===k?'on':''}" data-act="filt" data-v="${k}">${l}</button>`).join('')}</div><div id="list">${listHTML()}</div><div style="height:80px"></div>`,
+tenant:()=>{const t=S.tenants.find(x=>x.id===S.sel);if(!t)return V.tenants();const u=unit(t.unit),tot=bill(t);
+ return `<div class="pad"><div class="obh"><button class="ib" data-act="go" data-v="tenants" aria-label="Back">${ic('back')}</button><span style="flex:1"><b>${esc(t.name)}</b><br><small class="note">${esc(where(t))} · ${esc(u?.l)} · +91 ${esc(t.phone)}</small></span></div>
+<div class="card"><div class="r"><span class="note">${MONTH} bill</span><em class="pill ${t.paid?'ok':'due'}">${t.paid?'Paid':'Due on '+S.price.due+'th'}</em></div><div class="tot">${inr(tot)}</div>
+${lines(t).map(l=>`<div class="ln"><span>${esc(l[0])}${l[2]?`<small>${esc(l[2])}</small>`:''}</span><b>${inr(l[1])}</b></div>`).join('')}
+<div class="acts">${t.paid?`<button class="btn gh" data-act="pay">Mark unpaid</button>`:`<button class="btn" data-act="pay">Mark paid</button>`}<button class="btn gh" data-act="share">Share bill</button></div></div>
+${u&&u.pg?`<div class="grp">Food plan</div><div class="seg">${[['b','Breakfast'],['l','Lunch'],['d','Dinner']].map(([k,l])=>`<button class="chip ${t.meals[k]?'on':''}" data-act="meal" data-v="${k}" aria-pressed="${!!t.meals[k]}">${l} ${inr(S.price[k])}</button>`).join('')}</div>`:''}
+<div class="grp">Parking</div><div class="seg">${[['none','No vehicle'],['2W','Two-wheeler'],['4W','Four-wheeler']].map(([k,l])=>`<button class="chip ${t.park===k?'on':''}" data-act="park" data-v="${k}">${l}</button>`).join('')}</div>
+${t.park!=='none'?`<label class="f" style="margin-top:10px"><span>Vehicle number</span><input data-f="t.veh" value="${esc(t.veh)}" placeholder="MH12 AB 1234"></label>`:''}
+<div class="grp">Stay</div><div class="two"><label class="f"><span>Monthly rent</span><input type="number" min="0" data-f="t.rent" value="${esc(t.rent)}"></label><label class="f"><span>Days this month</span><input type="number" min="0" max="30" data-f="t.days" value="${esc(t.days)}"></label></div>
+<div class="grp">Deposit</div><div class="two"><label class="f"><span>Agreed</span><input type="number" min="0" data-f="t.dep" value="${esc(t.dep)}"></label><label class="f"><span>Received</span><input type="number" min="0" data-f="t.depPaid" value="${esc(t.depPaid)}"></label></div>
+<p class="note">${t.depPaid<t.dep?'Balance to collect: '+inr(t.dep-t.depPaid):'Deposit fully received.'}</p>
+<div class="grp">KYC</div><div class="card"><div class="r"><b>${t.kyc?'Verified':'Pending'}</b><em class="pill ${t.kyc?'ok':'due'}">${t.kyc?'Done':'Needed'}</em></div><p class="note">${t.kycFile?'ID uploaded: '+esc(t.kycFile):'Upload Aadhaar, PAN or college/office ID.'}</p>
+<label class="btn gh" style="display:grid;place-items:center">Upload ID photo<input type="file" accept="image/*,application/pdf" data-f="kycfile" style="display:none"></label><button class="btn ${t.kyc?'gh':''}" data-act="kyc">${t.kyc?'Mark KYC pending':'Mark KYC verified'}</button></div>
+<button class="lnk" data-act="moveout">Move out & settle deposit</button></div>`},
+add:()=>{const nt=S.nt,opts=[];S.units.forEach(u=>u.rooms.forEach(r=>{const f=r.beds-occ(u,r);if(f>0||nt.loc===u.id+'|'+r.id)opts.push([u.id+'|'+r.id,`${u.fixed?u.name:u.name+' · '+r.name} · ${f} free`])}));const u=unit((nt.loc||'').split('|')[0]);
+ if(!opts.length)return `<div class="pad"><h2>Every bed is full</h2><p class="mute">Add beds or rooms in the Rooms tab, or move someone out first.</p><button class="btn gh" data-act="go" data-v="rooms">Open Rooms</button></div>`;
+ return `<div class="pad"><div class="obh"><button class="ib" data-act="go" data-v="tenants" aria-label="Back">${ic('back')}</button><b>Add tenant</b></div>
+<label class="f"><span>Full name</span><input data-f="nt.name" value="${esc(nt.name)}" autocomplete="name"></label><label class="f"><span>WhatsApp number</span><input type="tel" inputmode="numeric" maxlength="10" data-f="nt.phone" value="${esc(nt.phone)}"></label>
+<label class="f"><span>Room and bed</span><select data-f="nt.loc">${opts.map(([v,l])=>`<option value="${v}" ${v===nt.loc?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
+<div class="two"><label class="f"><span>Monthly rent</span><input type="number" data-f="nt.rent" value="${esc(nt.rent)}"></label><label class="f"><span>Deposit</span><input type="number" data-f="nt.dep" value="${esc(nt.dep)}"></label></div>
+<label class="f"><span>Days left this month</span><input type="number" min="0" max="30" data-f="nt.days" value="${esc(nt.days)}"></label>
+${u&&u.pg?`<div class="grp">Food plan</div><div class="seg">${[['b','Breakfast'],['l','Lunch'],['d','Dinner']].map(([k,l])=>`<button class="chip ${nt.meals[k]?'on':''}" data-act="ntmeal" data-v="${k}">${l}</button>`).join('')}</div>`:''}
+<div class="grp">Parking</div><div class="seg">${[['none','None'],['2W','Two-wheeler'],['4W','Four-wheeler']].map(([k,l])=>`<button class="chip ${nt.park===k?'on':''}" data-act="ntpark" data-v="${k}">${l}</button>`).join('')}</div>
+<div class="err">${esc(S.err)}</div><button class="btn" data-act="saveNt">Add tenant</button><p class="note">KYC can be uploaded from the tenant's page.</p></div>`},
+roomsLive:()=>{const b=capBeds();return `<div class="pad"><h2>Rooms & beds</h2><p class="mute">${S.units.length} rooms/flats · ${b} ${word()} · ${S.tenants.length} occupied. A room can't go below the beds already taken.</p><p>${planChip(b)}</p>${unitList(true)}
+<div class="grp">Add more</div><div class="ua">${kinds().map(d=>`<button class="chip" data-act="addUnit" data-v="${d.k}">+ ${esc(d.l)}</button>`).join('')}</div></div>`},
+power:()=>{const R=S.units.filter(u=>inUnit(u.id).length);return `<div class="pad"><h2>Electricity split</h2><p class="mute">One meter per room or flat. Enter this month's reading; the bill is shared by days each tenant stayed.</p>
+<label class="f"><span>Rate per unit</span><div class="in"><input type="number" min="0" step="0.5" data-f="price.rate" value="${esc(S.price.rate)}"><em>₹ / unit</em></div></label>
+${R.length?R.map(u=>`<div class="card"><div class="r"><b>${esc(u.name)}</b><span class="note">${meterUnits(u)} units · <b>${inr(meterUnits(u)*S.price.rate)}</b></span></div><div class="two" style="margin-top:8px"><label class="f"><span>Last reading</span><input type="number" min="0" data-f="meter.${u.id}.prev" value="${esc(u.prev)}"></label><label class="f"><span>This month</span><input type="number" min="0" data-f="meter.${u.id}.curr" value="${esc(u.curr)}"></label></div>
+${inUnit(u.id).map(t=>`<div class="srow"><span>${esc(t.name)}<small class="note" style="display:block">${esc(rmOf(t)?.name)}</small></span><div class="in"><input type="number" min="0" max="30" aria-label="Days stayed by ${esc(t.name)}" data-f="days.${t.id}" value="${esc(t.days)}"><em>d</em></div><b>${inr(elec(t))}</b></div>`).join('')}</div>`).join(''):`<div class="empty">Add tenants to split electricity.</div>`}</div>`},
+plan:()=>{const b=capBeds(),cur=planFor(b);return `<div class="pad"><h2>Plan</h2><p class="mute">You have ${b} ${word()} across ${S.units.length} rooms/flats. Price depends only on ${word()}, not on features.</p>
+${TIERS.map(t=>`<div class="tier ${t===cur?'cur':''}"><span><b>${t.n}</b>${t===cur?' · your plan':''}<small>${t.d}</small></span><b class="p">${t.p===0?'Free':t.p?inr(t.p)+'/mo':'₹2.5/bed'}</b></div>`).join('')}
+<p class="note">Suggested launch pricing. Annual billing: 2 months free.</p><div class="grp">Included in every plan</div>
+<ul class="inc"><li>Rent, deposit, food and parking billing</li><li>Room-wise bed setup</li><li>Electricity split by meter and days</li><li>KYC upload and tracking</li><li>WhatsApp bill and reminder messages</li></ul>
+<button class="btn gh" data-act="reset">Restart setup</button></div>`}};
+V.rooms=()=>S.live?V.roomsLive():V.roomsOb();
+function listHTML(){const q=(S.q||'').toLowerCase(),L=S.tenants.filter(t=>(S.filter==='unpaid'?!t.paid:S.filter==='kyc'?!t.kyc:S.filter==='dep'?t.depPaid<t.dep:true)&&(!q||(t.name+' '+where(t)).toLowerCase().includes(q)));
+ return L.length?L.map(t=>`<button class="trow" data-act="open" data-v="${t.id}"><span class="av">${esc((t.name||'?')[0])}</span><span class="tm"><b>${esc(t.name)}</b><small>${esc(where(t))} · ${t.kyc?'KYC done':'KYC pending'}</small></span><span class="ta"><b>${inr(bill(t))}</b><em class="pill ${t.paid?'ok':'due'}">${t.paid?'Paid':'Due'}</em></span></button>`).join(''):`<div class="empty">No tenants here.<br><button class="btn sm" data-act="go" data-v="add">Add a tenant</button></div>`}
+const billText=t=>`Namaskar ${t.name},\nYour ${MONTH} bill for ${where(t)}:\n${lines(t).map(l=>`${l[0]}: ${inr(l[1])}`).join('\n')}\nTotal: ${inr(bill(t))}\nPlease pay by ${S.price.due}th via UPI or cash.\n— ${S.prop}`;
+const APP=['home','tenants','tenant','power','plan','add','rooms'];
+function render(){const b=ph.querySelector('.body'),keep=b&&lastView===S.view?b.scrollTop:0;const app=S.live&&APP.includes(S.view),grp=S.view==='tenant'||S.view==='add'?'tenants':S.view;
+ ph.innerHTML=`<div class="body">${V[S.view]()}</div>${S.view==='tenants'?`<button class="fab" data-act="go" data-v="add" aria-label="Add tenant">${ic('plus',26)}</button>`:''}${app?`<nav class="nav">${[['home','Home','home'],['tenants','Tenants','users'],['rooms','Rooms','grid'],['power','Electricity','bolt'],['plan','Plan','card']].map(([k,l,i])=>`<button class="${grp===k?'on':''}" data-act="go" data-v="${k}">${ic(i)}${l}</button>`).join('')}</nav>`:''}${sheet?`<div class="sheet" data-act="closeSheet"><div role="dialog" aria-label="${esc(sheet.title)}"><h2>${esc(sheet.title)}</h2>${sheet.body}</div></div>`:''}`;
+ ph.querySelector('.body').scrollTop=keep;if(toastEl)ph.appendChild(toastEl);lastView=S.view;S.err='';save()}
+const sel=()=>S.tenants.find(x=>x.id===S.sel);
+const openSheet=(title,body,text)=>{sheet={title,body,text};render()};
+const A={
+sendOtp(){if(!/^[6-9]\d{9}$/.test(S.phone)){S.err='Enter a 10-digit mobile number.';return}S.view='otp'},
+verify(){if(!/^\d{4}$/.test(S.otp)){S.err='Enter the 4-digit code.';return}S.view='type'},
+obBack(){S.view={otp:'phone',type:'otp',units:'type',rooms:'units',pricing:'rooms'}[S.view]||'phone'},
+pick(v){if(S.type!==v){S.type=v;S.counts={};S.units=[]}},
+typeNext(){if(!S.type){S.err='Pick one option.';return}if(!S.prop.trim())S.prop=S.type==='pg'?'My PG':'My property';S.view='units'},
+step(v){const[k,d]=v.split('|');S.counts[k]=Math.max(0,Math.min(100,(S.counts[k]||0)+ +d))},
+unitsNext(){if(!kinds().some(d=>S.counts[d.k])){S.err='Add at least one room, flat or shop.';return}syncUnits();S.view='rooms'},
+roomsNext(){if(!capBeds()){S.err='Add at least one bed.';return}S.view='pricing'},
+bed(v){const[ui,ri,d]=v.split('|'),u=unit(ui),r=u.rooms.find(x=>x.id===ri),min=S.live?occ(u,r):0;const nb=Math.max(min,Math.min(20,r.beds+ +d));if(nb===r.beds&&+d<0&&min)toast(`${min} beds are occupied here`);r.beds=nb},
+addRoom(v){const u=unit(v);if(u.fixed){u.fixed=false;u.rooms[0].name='Room 1'}u.rooms.push({id:uid('r'),name:'Room '+(u.rooms.length+1),beds:1})},
+delRoom(v){const[ui,ri]=v.split('|'),u=unit(ui),r=u.rooms.find(x=>x.id===ri);if(occ(u,r)){toast('Move tenants out of this room first');return}u.rooms=u.rooms.filter(x=>x.id!==ri)},
+copyAll(v){const src=unit(v);S.units.forEach(u=>{if(u.k===src.k&&u!==src)u.rooms=src.rooms.map(r=>({id:uid('r'),name:r.name,beds:r.beds}))});toast('Layout copied')},
+addUnit(k){const n=S.units.filter(u=>u.k===k).length;const nu=newUnit(k,n);let at=S.units.map(u=>u.k).lastIndexOf(k);S.units.splice(at<0?S.units.length:at+1,0,nu);S.counts[k]=n+1;toast(nu.name+' added')},
+finish(){S.tenants=[];S.view='done'},
+start(v){if(v==='sample')seed();S.live=true;S.view='home'},
+demo(){S=fresh();S.type='pg';S.prop='Sai Krupa PG, Kothrud';S.counts={single:3,b1:2,b2:1};syncUnits();const b1=S.units.filter(u=>u.k==='b1')[1];if(b1)b1.rooms[2].beds=1;seed();S.live=true;S.view='home'},
+go(v){if(v==='add'){let loc='';S.units.some(u=>u.rooms.some(r=>r.beds>occ(u,r)&&(loc=u.id+'|'+r.id)));const u=unit(loc.split('|')[0]);S.nt={name:'',phone:'',loc,rent:u?defRent(u):0,dep:u?defRent(u)*S.price.dep:0,days:30,meals:{b:false,l:false,d:false},park:'none'}}S.view=v},
+filt(v){S.filter=v;S.view='tenants'},
+open(v){S.sel=v;S.view='tenant'},
+meal(v){const t=sel();t.meals[v]=!t.meals[v]},
+park(v){sel().park=v},
+kyc(){const t=sel();t.kyc=!t.kyc;toast(t.kyc?'KYC marked verified':'KYC marked pending')},
+pay(){const t=sel();t.paid=!t.paid;toast(t.paid?'Payment recorded':'Marked unpaid')},
+share(){const t=sel(),tx=billText(t);openSheet('Bill for '+t.name,`<pre class="msg">${esc(tx)}</pre><p class="note">In the live app this goes out on WhatsApp to +91 ${esc(t.phone)}. Here you can copy it.</p><button class="btn" data-act="copy">Copy message</button><button class="btn gh" data-act="closeSheet">Close</button>`,tx);return 1},
+remind(){const L=S.tenants.filter(t=>!t.paid);if(!L.length){toast('Everyone has paid');return 1}const tx=L.map(t=>`${t.name} (${where(t)}): ${inr(bill(t))}`).join('\n');
+ openSheet(`${L.length} reminders ready`,`<pre class="msg">${esc(tx)}</pre><p class="note">The live app sends each tenant their own itemised bill on WhatsApp. Nothing is sent from this prototype.</p><button class="btn" data-act="copy">Copy list</button><button class="btn gh" data-act="closeSheet">Close</button>`,tx);return 1},
+moveout(){const t=sel(),due=t.paid?0:bill(t),back=Math.max(0,t.depPaid-due);openSheet('Move out '+t.name+'?',`<div class="ln"><span>Deposit received</span><b>${inr(t.depPaid)}</b></div><div class="ln"><span>Unpaid this month</span><b>− ${inr(due)}</b></div><div class="ln"><span>Refund to tenant</span><b>${inr(back)}</b></div><p class="note">${due>t.depPaid?'Tenant still owes '+inr(due-t.depPaid)+'.':''}</p><button class="btn" data-act="confirmOut">Confirm move-out</button><button class="btn gh" data-act="closeSheet">Cancel</button>`);return 1},
+confirmOut(){S.tenants=S.tenants.filter(t=>t.id!==S.sel);sheet=null;S.view='tenants';toast('Tenant moved out')},
+closeSheet(){sheet=null},
+copy(){const tx=sheet?.text||'';navigator.clipboard?.writeText(tx).then(()=>toast('Copied'),()=>toast('Copy not allowed here'));return 1},
+ntmeal(v){S.nt.meals[v]=!S.nt.meals[v]},ntpark(v){S.nt.park=v},
+saveNt(){const n=S.nt,[ui,ri]=(n.loc||'').split('|');if(!n.name.trim()){S.err='Enter the tenant name.';return}if(!unit(ui)){S.err='Pick a room.';return}
+ S.tenants.push({id:'t'+Date.now(),name:n.name.trim(),phone:n.phone,unit:ui,room:ri,rent:+n.rent||0,dep:+n.dep||0,depPaid:0,meals:{...n.meals},park:n.park,veh:'',kyc:false,kycFile:'',paid:false,days:+n.days||0});S.sel=S.tenants.at(-1).id;S.view='tenant';toast('Tenant added')},
+reset(){openSheet('Restart setup?','<p class="mute">This clears the property, rooms and tenants saved in this browser.</p><button class="btn" data-act="doReset">Clear and restart</button><button class="btn gh" data-act="closeSheet">Cancel</button>');return 1},
+doReset(){S=fresh();sheet=null}};
+ph.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;if(a.classList.contains('sheet')&&e.target!==a)return;const r=A[a.dataset.act]?.(a.dataset.v);if(r!==1)render()});
+const setF=(el,final)=>{const f=el.dataset.f,v=el.type==='number'?(el.value===''?'':+el.value):el.value,p=f.split('.');
+ if(f==='kycfile'){const t=sel();if(el.files[0]){t.kycFile=el.files[0].name;toast('ID attached')}return}
+ if(p[0]==='price')S.price[p[1]]=v;else if(p[0]==='t')sel()[p[1]]=v;else if(p[0]==='un')unit(p[1]).name=v;
+ else if(p[0]==='nt'){S.nt[p[1]]=v;if(p[1]==='loc'&&final){const u=unit(v.split('|')[0]);S.nt.rent=defRent(u);S.nt.dep=defRent(u)*S.price.dep}}
+ else if(p[0]==='meter')unit(p[1])[p[2]]=v;else if(p[0]==='days')S.tenants.find(t=>t.id===p[1]).days=v;else S[f]=v};
+ph.addEventListener('input',e=>{const el=e.target;if(!el.dataset.f||el.type==='file')return;setF(el,false);save();if(el.dataset.f==='q')document.getElementById('list').innerHTML=listHTML()});
+ph.addEventListener('change',e=>{const el=e.target;if(!el.dataset.f)return;setF(el,true);const f=el.dataset.f;if(['phone','otp','prop','q'].includes(f)||f.startsWith('un.')||f.startsWith('nt.')&&el.tagName!=='SELECT'){save();return}if(down)pending=true;else render()});
+document.addEventListener('pointerdown',()=>{down=true});
+const up=()=>{down=false;if(pending){pending=false;setTimeout(render,0)}};
+document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet){sheet=null;render()}});
+if(!V[S.view])S.view='phone';
+render();
+}
+</script></body></html>
